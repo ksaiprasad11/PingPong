@@ -15,6 +15,11 @@ import { Button } from '@/components/ui/button';
 import { FileTree } from '@/components/FileTree';
 import { api } from '@/lib/api';
 import { fallbackGraphifyData } from '@/lib/fallbackGraphify';
+import {
+  getPredefinedSituations,
+  PredefinedSituation,
+  situationToProblem,
+} from '@/lib/predefinedSituations';
 import { loadUploadedRepoGraph, REPO_UPDATED_EVENT } from '@/lib/repoGraphBuilder';
 import { ServerProblem, StatusResponse } from '@/types';
 
@@ -103,9 +108,32 @@ function mergeUploadedRepo(status: StatusResponse): StatusResponse {
 }
 
 export function ConnectionsStatusPage({ onStatusChanged }: ConnectionsStatusPageProps) {
+  const situations = getPredefinedSituations();
   const [data, setData] = useState<StatusResponse>(() => mergeUploadedRepo(FALLBACK_STATUS));
   const [selectedFile, setSelectedFile] = useState<string>('');
   const [triggering, setTriggering] = useState(false);
+
+  const applyPredefinedSituation = (situation: PredefinedSituation) => {
+    const newProblem = situationToProblem(situation);
+    setData((prev) => {
+      const remaining = prev.problems.filter((p) => p.id !== newProblem.id);
+      const nextProblems = [newProblem, ...remaining];
+      return {
+        ...prev,
+        activeCount: nextProblems.filter((p) => !p.resolved).length,
+        condition: {
+          ...prev.condition,
+          cpuPercent: situation.cpuPercent,
+          memoryPercent: situation.memoryPercent,
+          p95LatencyMs: situation.p95LatencyMs,
+          errorRatePercent: situation.errorRatePercent,
+          lastUpdated: new Date().toISOString(),
+        },
+        problems: nextProblems,
+      };
+    });
+    onStatusChanged();
+  };
 
   const loadStatus = async () => {
     try {
@@ -205,6 +233,24 @@ export function ConnectionsStatusPage({ onStatusChanged }: ConnectionsStatusPage
             {triggering ? 'Triggering...' : 'Trigger Simulated Alert'}
           </Button>
         </div>
+      </div>
+
+      {/* Predefined Incident Situations (configured via .env) */}
+      <div className="flex flex-wrap items-center gap-2 glass-panel rounded-2xl px-4 py-2.5">
+        <span className="text-xs font-medium text-muted-foreground mr-1">
+          Predefined Situations:
+        </span>
+        {situations.map((s) => (
+          <Button
+            key={s.id}
+            size="sm"
+            variant="outline"
+            onClick={() => applyPredefinedSituation(s)}
+            className="h-7 px-3 text-xs"
+          >
+            {s.id}: {s.label}
+          </Button>
+        ))}
       </div>
 
       <div className="grid min-h-0 flex-1 grid-cols-1 gap-4 lg:grid-cols-12">
