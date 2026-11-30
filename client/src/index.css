@@ -1,0 +1,58 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root,
+  .dark {
+    --background: 220 12% 87%;
+    --foreground: 222 14% 11%;
+    --card: 0 0% 100%;
+    --card-foreground: 222 14% 11%;
+    --primary: 222 14% 12%;
+    --primary-foreground: 0 0% 98%;
+    --secondary: 220 12% 92%;
+    --secondary-foreground: 222 14% 14%;
+    --muted: 220 10% 84%;
+    --muted-foreground: 220 8% 43%;
+    --accent: 222 14% 12%;
+    --accent-foreground: 0 0% 98%;
+    --destructive: 0 72% 48%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 220 12% 78%;
+    --input: 0 0% 100%;
+    --ring: 222 14% 28%;
+    --radius: 0.875rem;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border/50;
+  }
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+    background-color: #d6d9de;
+    background-image:
+      radial-gradient(ellipse 80% 60% at 15% 10%, rgba(255, 255, 255, 0.92), transparent 60%),
+      radial-gradient(ellipse 70% 55% at 85% 18%, rgba(186, 191, 199, 0.65), transparent 60%),
+      radial-gradient(ellipse 90% 65% at 50% 95%, rgba(248, 249, 251, 0.85), transparent 65%),
+      linear-gradient(135deg, #c9cdd3 0%, #eaedf0 46%, #cfd3d9 100%);
+    background-attachment: fixed;
+  }
+}
+
+@layer utilities {
+  .glass-shell {
+    @apply bg-white/40 backdrop-blur-2xl border border-white/70 shadow-[0_24px_64px_rgba(15,23,42,0.12)];
+  }
+  .glass-panel {
+    @apply bg-white/70 backdrop-blur-xl border border-white/80 shadow-[0_8px_28px_rgba(15,23,42,0.06)];
+  }
+  .glass-panel-strong {
+    @apply bg-white/85 backdrop-blur-2xl border border-white/95 shadow-[0_14px_38px_rgba(15,23,42,0.09)];
+  }
+  .glass-dark {
+    @apply bg-[#18191D]/92 text-[#F7F7F8] backdrop-blur-xl border border-white/15 shadow-[0_14px_34px_rgba(15,23,42,0.18)];
+  }
+}
